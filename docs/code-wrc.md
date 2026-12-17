@@ -57,7 +57,7 @@ Method
 
 ## Trimodal models
 While trimodal water-retention functions provide the flexibility needed for media with
-clear triple porosity, they also introduce additional degrees of freedom and may lead to non-unique parameterizations when data coverage is limited or noisy. Please use these sample code with cautions. See Seki et al. ([2026](https://researchmap.jp/sekik/published_papers/51967432/attachment_file.pdf)) for detail.
+clear triple porosity, they also introduce additional degrees of freedom and may lead to non-unique parameterizations when data coverage is limited or noisy. Please use these sample code with cautions. See Seki et al. ([2026](https://doi.org/10.2478/johh-2026-0027)) for detail.
 
 Here is sample code for trimodal models. The fixed parameters are &theta;<sub>s</sub> = max(&theta;), &theta;<sub>r</sub> = 0 and h<sub>e</sub> (for VVP) = 6.3e6.
 
@@ -66,6 +66,6 @@ Here is sample code for trimodal models. The fixed parameters are &theta;<sub>s<
 - [VVP model](https://github.com/sekika/unsatfit/blob/main/docs/sample-wrc/VVP.py)
 - [dual-VG and trimodal models](https://github.com/sekika/unsatfit/blob/main/docs/sample-wrc/trimodal.py)
 
-By running the final code on the [IL sandstone sample dataset](https://raw.githubusercontent.com/sekika/unsatfit/refs/heads/main/docs/sample/IL/swrc.csv), you can generate this figure, which is identical to the upper panel of Figure 1 in Seki et al. ([2026](https://researchmap.jp/sekik/published_papers/51967432/attachment_file.pdf)).
+By running the final code on the [IL sandstone sample dataset](https://raw.githubusercontent.com/sekika/unsatfit/refs/heads/main/docs/sample/IL/swrc.csv), you can generate this figure, which is identical to the upper panel of Figure 1 in Seki et al. ([2026](https://doi.org/10.2478/johh-2026-0027)).
 
 <img src="sample-wrc/trimodal.svg" width="300" />

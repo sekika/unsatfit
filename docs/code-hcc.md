@@ -174,7 +174,7 @@ $$
 <img src="sample/multi-v.svg" width="300" />
 
 ## Trimodal models
-These samples codes use same models and fitting setup as in Figure 1 of Seki et al. ([2026](https://researchmap.jp/sekik/published_papers/51967432/attachment_file.pdf)). Constant parameters (e.g., Ks = 3.29 cm / day for the IL sandstone in Figure 1) and unit-conversion parameters for isothermal vapor hydraulic conductivity are provided in the source.
+These samples codes use same models and fitting setup as in Figure 1 of Seki et al. ([2026](https://doi.org/10.2478/johh-2026-0027)). Constant parameters (e.g., Ks = 3.29 cm / day for the IL sandstone in Figure 1) and unit-conversion parameters for isothermal vapor hydraulic conductivity are provided in the source.
 
 - [tri-VG model](https://github.com/sekika/unsatfit/blob/main/docs/sample/tri-VG.py)
 - [BVV model](https://github.com/sekika/unsatfit/blob/main/docs/sample/BVV.py)
