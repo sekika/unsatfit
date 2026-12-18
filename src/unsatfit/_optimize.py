@@ -2,6 +2,12 @@
 import numpy as np
 
 
+def _aicc(aic, n, k):
+    if n <= k + 1:
+        return None
+    return aic + 2 * k * (k + 1) / (n - k - 1)
+
+
 def optimize(self):
     import copy
     import math
@@ -82,25 +88,21 @@ def optimize(self):
         return
 
     self.fitted = result.x  # Fitted parameters
-    n = result.fun.size  # sample size
-    k = self.fitted.size  # number of paramteres
+    n_ht = len(self.swrc[1])
+    k = self.fitted.size  # number of fitted parameters
     if self.ht_only:
         self.mse_ht = np.average(
             self.residual_ht(self.fitted, *self.swrc)**2)
-        self.rss = self.mse_ht * n
+        self.rss = self.mse_ht * n_ht
         self.se_ht = math.sqrt(self.mse_ht)  # Standard error
         self.r2_ht = 1 - self.mse_ht / self.var_theta  # Coefficient of determination
-        self.aic_ht = n * np.log(self.mse_ht) + 2 * k  # AIC
-        if n - k - 1 > 0:
-            self.aicc_ht = self.aic_ht + 2 * k * \
-                (k + 1) / (n - k - 1)  # Corrected AIC
-        else:
-            self.aicc_ht = None
+        self.aic_ht = n_ht * np.log(self.mse_ht) + 2 * k
+        self.aicc_ht = _aicc(self.aic_ht, n_ht, k)
         # Uncertainty on fitted parameters
         # Section 15.4.2 of Numerical Recipes 3rd ed.
         # https://stackoverflow.com/questions/42388139/how-to-compute-standard-deviation-errors-with-scipy-optimize-least-squares
         self.jac = result.jac
-        self.dof = n - k  # degree of freedom
+        self.dof = n_ht - k  # degree of freedom
         if self.dof <= 0:
             self.cov = self.perr = self.cor = None
             return
@@ -126,21 +128,17 @@ def optimize(self):
             self.residual_ht(p, *self.swrc)**2)
         self.se_ht = math.sqrt(self.mse_ht)  # Standard error
         self.r2_ht = 1 - self.mse_ht / self.var_theta  # Coefficient of determination
-        self.aic_ht = n * np.log(self.mse_ht) + 2 * k  # AIC
-        if n - k - 1 > 0:
-            self.aicc_ht = self.aic_ht + 2 * k * \
-                (k + 1) / (n - k - 1)  # Corrected AIC
-        else:
-            self.aicc_ht = None
+        self.aic_ht = n_ht * np.log(self.mse_ht) + 2 * k
+        self.aicc_ht = _aicc(self.aic_ht, n_ht, k)
         self.mse_ln_hk = np.average(
             self.residual_ln_hk(self.fitted, *self.unsat)**2)
-        n = len(self.unsat[0])
-        self.rss = self.mse_ln_hk * n
+        n_hk = len(self.unsat[1])
+        self.rss = self.mse_ln_hk * n_hk
         self.se_ln_hk = math.sqrt(self.mse_ln_hk)  # Standard error
         self.r2_ln_hk = 1 - self.mse_ln_hk / self.var_ln_k  # Coefficient of determination
-        self.aic_ln_hk = n * np.log(self.mse_ln_hk) + 2 * k  # AIC
-        self.aicc_ln_h = self.aic_ln_hk + 2 * k * \
-            (k + 1) / (n - k - 1)  # Corrected AIC
+        self.aic_ln_hk = n_hk * np.log(self.mse_ln_hk) + 2 * k
+        self.aicc_ln_hk = _aicc(self.aic_ln_hk, n_hk, k)
+        self.aicc_ln_h = self.aicc_ln_hk  # Legacy misspelled attribute
         # Uncertainty is calculated only for SWRC
         self.jac = self.cov = self.perr = self.cor = None
         self.message = self.format(

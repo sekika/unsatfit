@@ -109,7 +109,7 @@ It can be used for using [Japanese font](https://sekika.github.io/2023/03/11/pyp
 <dt>aic_ht, aic_ln_hk</dt>
 <dd>AIC = 2n ln(&sigma;) + 2k for &theta; and ln(K), respectively</dd>
 <dt>aicc_ht, aicc_ln_hk</dt>
-<dd>Corrected AIC = AIC + 2k(k+1)/(n-k-1) for &theta; and ln(K), respectively</dd>
+<dd>Corrected AIC = AIC + 2k(k+1)/(n-k-1) for &theta; and ln(K), respectively. AICc is <code>None</code> when the corresponding number of observations <em>n</em> is at most <em>k</em> + 1.</dd>
 <dt>jac</dt>
 <dd>Modified Jacobian matrix. For WRF only.</dd>
 <dt>perr</dt>

@@ -29,7 +29,9 @@ f.save_fig = True
 # PDF file can be produced by changing from '.svg' to '.pdf'
 f.filename = 'trimodal.svg'
 
-minAIC = 99999
+minAIC = float("inf")
+model_minAIC = None
+excluded = []
 for model in MODELS:
     if model in ['dual-VG', 'tri-VG', 'BVV']:
         const = [f'qs={qs}', 'qr=0', 'q=1']
@@ -45,10 +47,14 @@ for model in MODELS:
         exit(1)
     print(f'===== {model} model with {",".join(const)} =====')
     print(f.message)
-    err = [f"{x:.3}" for x in f.perr]
-    print(f'1-sigma uncertainty: {", ".join(err)}')
-    print(f'R2 = {f.r2_ht:.5} AIC = {f.aic_ht:.5} Corrected AIC = {f.aicc_ht:.5}')
-    if f.aicc_ht < minAIC:
+    err = "N/A" if f.perr is None else ", ".join(f"{x:.3}" for x in f.perr)
+    print(f'1-sigma uncertainty: {err}')
+    valid_aicc = f.aicc_ht is not None and np.isfinite(f.aicc_ht)
+    aicc = f"{f.aicc_ht:.5}" if valid_aicc else "N/A"
+    print(f'R2 = {f.r2_ht:.5} AIC = {f.aic_ht:.5} Corrected AIC = {aicc}')
+    if not valid_aicc:
+        excluded.append(model)
+    elif f.aicc_ht < minAIC:
         minAIC = f.aicc_ht
         model_minAIC = model
     f.line_legend = f'{model}'
@@ -59,4 +65,9 @@ for model in MODELS:
 
 # Show the model with the smallest corrected AIC
 print('===== Comparison =====')
-print(f'{model_minAIC} model has the smallest corrected AIC.')
+if model_minAIC is None:
+    print('No model has a finite corrected AIC.')
+else:
+    print(f'{model_minAIC} model has the smallest corrected AIC among eligible models.')
+if excluded:
+    print('Excluded from corrected AIC comparison: ' + ', '.join(excluded))
