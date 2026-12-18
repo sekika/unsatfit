@@ -117,4 +117,4 @@ def mvg_k(self, p, x):
     s = self.vg_se([a, m, q], x)
     shs = self.vg_se([a, m, q], hs)
     ah = (1 - (1 - s**(1 / m))**m) / (1 - (1 - shs**(1 / m))**m)
-    return np.where(x < hs, ks, ks * s**p * ah**r)
+    return np.where(x < hs, ks, ks * (s / shs)**p * ah**r)
