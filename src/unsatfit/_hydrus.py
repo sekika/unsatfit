@@ -1,3 +1,4 @@
+from io import StringIO
 import math
 import numpy as np
 import sys
@@ -23,12 +24,15 @@ def save_template(self, filename="model.tpl"):
         - the model name,
         - parameter placeholders in the order required by the model.
     """
-    with open(filename, "w") as out:
+    with StringIO() as out:
         print('ptf #', file=out)
         print(self.model_name, file=out)
         model = self.model[self.model_name]
         for param in model['param']:
             print(f'# {param:10} #', file=out)
+        content = out.getvalue()
+    with open(filename, "w") as out:
+        out.write(content)
 
 
 def save_input(self, filename="model.inp", hc_param=[]):
@@ -60,7 +64,7 @@ def save_input(self, filename="model.inp", hc_param=[]):
       `hc_param`, otherwise execution stops with an error.
     - Constant parameters are written using predefined values.
     """
-    with open(filename, "w") as out:
+    with StringIO() as out:
         print(self.model_name, file=out)
         model = self.model[self.model_name]
         if self.ht_only:
@@ -88,6 +92,9 @@ def save_input(self, filename="model.inp", hc_param=[]):
                 else:
                     print(dict(zip(self.param_const, self.value_const))[
                         param], file=out)
+        content = out.getvalue()
+    with open(filename, "w") as out:
+        out.write(content)
 
 
 def load_input(self, filename="model.inp"):
