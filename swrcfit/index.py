@@ -62,6 +62,16 @@ def js_string(value):
     return json.dumps(str(value), ensure_ascii=False).replace('</', '<\\/')
 
 
+def model_input_for_copy(f):
+    """Build model.inp text with names for unknown conductivity values."""
+    parameters = f.model[f.model_name]['param']
+    fitted = dict(zip(f.param_ht, f.fitted))
+    constants = dict(zip(f.param_const, f.value_const))
+    values = [fitted[param] if param in fitted else constants.get(param, param)
+              for param in parameters]
+    return ''.join(f'{value}\n' for value in [f.model_name, *values])
+
+
 def normalize_literal_newlines(text):
     """Convert literal backslash-r/backslash-n sequences to real newlines.
 
@@ -1157,6 +1167,7 @@ def calc(f):
             'AIC<sub>c</sub> = AIC + 2k(k+1)/(n-k-1) is the <a href="https://doi.org/10.1016/S0167-7152(96)00128-9">corrected AIC</a>.')
     note.append(
         'Effective saturation \\(S_e = \\frac{\\theta-\\theta_r}{\\theta_s-\\theta_r}\\). Therefore &theta; = &theta;<sub>r</sub> + (&theta;<sub>s</sub>-&theta;<sub>r</sub>)S<sub>e</sub>.')
+    note.append('The model.inp file is used for integration with HYDRUS. See <a href="https://sekika.github.io/unsatfit/hydrus.html">Using unsatfit with HYDRUS</a>. Replace the names of unfitted hydraulic conductivity parameters with numerical values before use.')
     if f.show_perr:
         note.append(
             '&pm; shows 1&sigma; uncertainty of parameters.')
@@ -1194,6 +1205,16 @@ def calc(f):
     else:
         caic = ''
 
+    print('''<script>
+async function copyModelInput(button) {
+    try {
+        await navigator.clipboard.writeText(button.dataset.modelInput);
+        button.textContent = 'Copied';
+    } catch (error) {
+        alert('Could not copy model.inp to the clipboard.');
+    }
+}
+</script>''')
     print(
         f'<table class="scientific" border="1">\n<tr><th>Model{eq}<th>Parameters{cor}<th>R<sup>2</sup><th>AIC{caic}</tr>')
 
@@ -1248,8 +1269,13 @@ def calc(f):
         else:
             cor = ''
 
+        copy_button = ''
+        if i.success:
+            content = model_input_for_copy(i)
+            copy_button = (f'<button type="button" onclick="copyModelInput(this)" '
+                           f'data-model-input="{escape(content).replace(chr(10), "&#10;")}">Copy model.inp</button>')
         print(
-            f'<tr><td>{name}{eq}<td>{par}{cor}<td>{escape(r2)}<td>{aic}{caic}</tr>')
+            f'<tr><td>{name}{eq}<td>{par}{copy_button}{cor}<td>{escape(r2)}<td>{aic}{caic}</tr>')
 
         if len(i.setting['note']) > 0:
             note.append(i.setting['note'])
